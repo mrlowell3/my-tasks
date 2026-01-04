@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>My Tasks</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      margin: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .container {
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 40px 20px 20px;
+    }
+
+    h1 {
+      color: white;
+      font-size: 42px;
+      font-weight: 800;
+      margin-bottom: 40px;
+      text-align: center;
+      letter-spacing: -0.02em;
+      text-shadow: 0 2px 20px rgba(0,0,0,0.2);
+    }
+
+    .input-card {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    #taskInput {
+      flex: 1;
+      padding: 14px;
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    #taskInput:focus {
+      border-color: #667eea;
+    }
+
+    .add-btn {
+      background: #667eea;
+      border: none;
+      border-radius: 12px;
+      width: 50px;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    .add-btn:active {
+      transform: scale(0.95);
+    }
+
+    .voice-btn {
+      width: 100%;
+      padding: 16px;
+      background: #764ba2;
+      border: none;
+      border-radius: 12px;
+      color: white;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.3s;
+      box-shadow: 0 4px 12px rgba(118, 75, 162, 0.3);
+    }
+
+    .voice-btn.listening {
+      background: #10b981;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+      animation: pulse 1.5s infinite;
+    }
+
+    .voice-btn:disabled {
+      cursor: not-allowed;
+    }
+
+    .todo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .todo-item {
+      background: white;
+      border-radius: 12px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      cursor: pointer;
+      transition: all 0.2s;
+      animation: slideIn 0.3s ease-out;
+    }
+
+    .todo-item:active {
+      transform: scale(0.98);
+    }
+
+    .todo-text {
+      font-size: 16px;
+      color: #374151;
+      flex: 1;
+    }
+
+    .check-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid #667eea;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: rgba(255,255,255,0.7);
+      font-size: 16px;
+      margin-top: 40px;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.02);
+      }
+    }
+
+    .mic-icon {
+      width: 20px;
+      height: 20px;
+    }
+
+    .plus-icon {
+      width: 24px;
+      height: 24px;
+    }
+
+    .check-icon {
+      width: 16px;
+      height: 16px;
+      stroke: #667eea;
+      stroke-width: 3;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>My Tasks</h1>
+    
+    <div class="input-card">
+      <div class="input-row">
+        <input 
+          type="text" 
+          id="taskInput" 
+          placeholder="Add a new task..."
+          autocomplete="off"
+        >
+        <button class="add-btn" id="addBtn">
+          <svg class="plus-icon" fill="none" stroke="white" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+          </svg>
+        </button>
+      </div>
+      
+      <button class="voice-btn" id="voiceBtn">
+        <svg class="mic-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/>
+        </svg>
+        <span id="voiceBtnText">Tap to Speak</span>
+      </button>
+    </div>
+
+    <div class="todo-list" id="todoList"></div>
+    <div class="empty-state" id="emptyState">No tasks yet. Add one to get started!</div>
+  </div>
+
+  <script>
+    let todos = [];
+    
+    // Load todos from localStorage
+    function loadTodos() {
+      const saved = localStorage.getItem('todos');
+      if (saved) {
+        todos = JSON.parse(saved);
+      }
+      renderTodos();
+    }
+
+    // Save todos to localStorage
+    function saveTodos() {
+      localStorage.setItem('todos', JSON.stringify(todos));
+    }
+
+    // Add a new todo
+    function addTodo(text) {
+      if (text.trim()) {
+        todos.push({
+          id: Date.now(),
+          text: text.trim()
+        });
+        saveTodos();
+        renderTodos();
+        document.getElementById('taskInput').value = '';
+      }
+    }
+
+    // Remove a todo
+    function removeTodo(id) {
+      todos = todos.filter(todo => todo.id !== id);
+      saveTodos();
+      renderTodos();
+    }
+
+    // Render todos
+    function renderTodos() {
+      const todoList = document.getElementById('todoList');
+      const emptyState = document.getElementById('emptyState');
+      
+      if (todos.length === 0) {
+        todoList.innerHTML = '';
+        emptyState.style.display = 'block';
+        return;
+      }
+
+      emptyState.style.display = 'none';
+      
+      todoList.innerHTML = todos.map(todo => `
+        <div class="todo-item" onclick="removeTodo(${todo.id})">
+          <span class="todo-text">${escapeHtml(todo.text)}</span>
+          <div class="check-circle">
+            <svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+            </svg>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Escape HTML to prevent XSS
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Voice recognition
+    function startVoiceInput() {
+      if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+        alert('Voice recognition is not supported in your browser');
+        return;
+      }
+
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const recognition = new SpeechRecognition();
+      
+      recognition.lang = 'en-US';
+      recognition.continuous = false;
+      recognition.interimResults = false;
+
+      const voiceBtn = document.getElementById('voiceBtn');
+      const voiceBtnText = document.getElementById('voiceBtnText');
+
+      recognition.onstart = () => {
+        voiceBtn.classList.add('listening');
+        voiceBtn.disabled = true;
+        voiceBtnText.textContent = 'Listening...';
+      };
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        addTodo(transcript);
+      };
+
+      recognition.onerror = () => {
+        voiceBtn.classList.remove('listening');
+        voiceBtn.disabled = false;
+        voiceBtnText.textContent = 'Tap to Speak';
+      };
+
+      recognition.onend = () => {
+        voiceBtn.classList.remove('listening');
+        voiceBtn.disabled = false;
+        voiceBtnText.textContent = 'Tap to Speak';
+      };
+
+      recognition.start();
+    }
+
+    // Event listeners
+    document.getElementById('addBtn').addEventListener('click', () => {
+      const input = document.getElementById('taskInput');
+      addTodo(input.value);
+    });
+
+    document.getElementById('taskInput').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        addTodo(e.target.value);
+      }
+    });
+
+    document.getElementById('voiceBtn').addEventListener('click', startVoiceInput);
+
+    // Load todos on page load
+    loadTodos();
+  </script>
+</body>
+</html>
